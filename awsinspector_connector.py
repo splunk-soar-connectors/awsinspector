@@ -139,7 +139,9 @@ class AwsInspectorConnector(BaseConnector):
 
                 self.save_progress("Using temporary assume role credentials for action")
             except Exception as e:
-                return action_result.set_status(phantom.APP_ERROR, f"Failed to get temporary credentials:{e}")
+                return action_result.set_status(
+                    phantom.APP_ERROR, f"Failed to get temporary credentials:{e}"
+                )
 
         try:
             if self._access_key and self._secret_key:
@@ -157,7 +159,9 @@ class AwsInspectorConnector(BaseConnector):
                 self._client = client("inspector", region_name=self._region, config=boto_config)
 
         except Exception as e:
-            return action_result.set_status(phantom.APP_ERROR, f"Could not create boto3 client: {e}")
+            return action_result.set_status(
+                phantom.APP_ERROR, f"Could not create boto3 client: {e}"
+            )
 
         return phantom.APP_SUCCESS
 
@@ -172,12 +176,17 @@ class AwsInspectorConnector(BaseConnector):
         try:
             boto_func = getattr(self._client, method)
         except AttributeError:
-            return RetVal(action_result.set_status(phantom.APP_ERROR, f"Invalid method: {method}"), None)
+            return RetVal(
+                action_result.set_status(phantom.APP_ERROR, f"Invalid method: {method}"), None
+            )
 
         try:
             resp_json = boto_func(**kwargs)
         except Exception as e:
-            return RetVal(action_result.set_status(phantom.APP_ERROR, "boto3 call to Inspector failed", e), None)
+            return RetVal(
+                action_result.set_status(phantom.APP_ERROR, "boto3 call to Inspector failed", e),
+                None,
+            )
 
         return phantom.APP_SUCCESS, resp_json
 
@@ -187,14 +196,18 @@ class AwsInspectorConnector(BaseConnector):
         :param param: Dictionary of input parameters
         :return: Status(phantom.APP_SUCCESS/phantom.APP_ERROR)
         """
-        action_result = self.add_action_result(ActionResult(self._sanitize_action_parameters(param)))
+        action_result = self.add_action_result(
+            ActionResult(self._sanitize_action_parameters(param))
+        )
 
         self.save_progress("Connecting to endpoint")
 
         if phantom.is_fail(self._create_client(action_result, param)):
             return action_result.get_status()
 
-        ret_val, _response = self._make_boto_call(action_result, "list_assessment_targets", maxResults=1)
+        ret_val, _response = self._make_boto_call(
+            action_result, "list_assessment_targets", maxResults=1
+        )
 
         if phantom.is_fail(ret_val):
             self.save_progress("Test Connectivity Failed")
@@ -212,7 +225,9 @@ class AwsInspectorConnector(BaseConnector):
 
         self.save_progress(f"In action handler for: {self.get_action_identifier()}")
 
-        action_result = self.add_action_result(ActionResult(self._sanitize_action_parameters(param)))
+        action_result = self.add_action_result(
+            ActionResult(self._sanitize_action_parameters(param))
+        )
 
         if phantom.is_fail(self._create_client(action_result, param)):
             return action_result.get_status()
@@ -244,7 +259,9 @@ class AwsInspectorConnector(BaseConnector):
         self.debug_print(tz)
 
         for target in list_targets:
-            ret_val, res = self._make_boto_call(action_result, "describe_assessment_targets", assessmentTargetArns=[target])
+            ret_val, res = self._make_boto_call(
+                action_result, "describe_assessment_targets", assessmentTargetArns=[target]
+            )
 
             if phantom.is_fail(ret_val):
                 return action_result.get_status()
@@ -279,7 +296,9 @@ class AwsInspectorConnector(BaseConnector):
 
         self.save_progress(f"In action handler for: {self.get_action_identifier()}")
 
-        action_result = self.add_action_result(ActionResult(self._sanitize_action_parameters(param)))
+        action_result = self.add_action_result(
+            ActionResult(self._sanitize_action_parameters(param))
+        )
 
         if phantom.is_fail(self._create_client(action_result, param)):
             return action_result.get_status()
@@ -310,13 +329,17 @@ class AwsInspectorConnector(BaseConnector):
             filter["namePattern"] = template_name
         kwargs["filter"] = filter
 
-        list_templates = self._paginator("list_assessment_templates", limit, action_result, **kwargs)
+        list_templates = self._paginator(
+            "list_assessment_templates", limit, action_result, **kwargs
+        )
 
         if list_templates is None:
             return action_result.get_status()
 
         for template in list_templates:
-            ret_val, res = self._make_boto_call(action_result, "describe_assessment_templates", assessmentTemplateArns=[template])
+            ret_val, res = self._make_boto_call(
+                action_result, "describe_assessment_templates", assessmentTemplateArns=[template]
+            )
 
             if res.get("assessmentTemplates"):
                 assessment_template = res.get("assessmentTemplates")[0]
@@ -352,7 +375,9 @@ class AwsInspectorConnector(BaseConnector):
 
         self.save_progress(f"In action handler for: {self.get_action_identifier()}")
 
-        action_result = self.add_action_result(ActionResult(self._sanitize_action_parameters(param)))
+        action_result = self.add_action_result(
+            ActionResult(self._sanitize_action_parameters(param))
+        )
 
         if phantom.is_fail(self._create_client(action_result, param)):
             return action_result.get_status()
@@ -366,7 +391,9 @@ class AwsInspectorConnector(BaseConnector):
         if param.get("resource_group_arn"):
             kwargs["resourceGroupArn"] = resource_group_arn
 
-        ret_val, response = self._make_boto_call(action_result, "create_assessment_target", **kwargs)
+        ret_val, response = self._make_boto_call(
+            action_result, "create_assessment_target", **kwargs
+        )
 
         if phantom.is_fail(ret_val):
             return action_result.get_status()
@@ -393,7 +420,9 @@ class AwsInspectorConnector(BaseConnector):
 
         self.save_progress(f"In action handler for: {self.get_action_identifier()}")
 
-        action_result = self.add_action_result(ActionResult(self._sanitize_action_parameters(param)))
+        action_result = self.add_action_result(
+            ActionResult(self._sanitize_action_parameters(param))
+        )
 
         if phantom.is_fail(self._create_client(action_result, param)):
             return action_result.get_status()
@@ -417,7 +446,9 @@ class AwsInspectorConnector(BaseConnector):
             return action_result.get_status()
 
         # for arn in assessment_run_arns:
-        ret_val, res = self._make_boto_call(action_result, "describe_assessment_runs", assessmentRunArns=[assessment_run_arn])
+        ret_val, res = self._make_boto_call(
+            action_result, "describe_assessment_runs", assessmentRunArns=[assessment_run_arn]
+        )
 
         if phantom.is_fail(ret_val):
             return action_result.get_status()
@@ -464,7 +495,9 @@ class AwsInspectorConnector(BaseConnector):
 
         self.save_progress(f"In action handler for: {self.get_action_identifier()}")
 
-        action_result = self.add_action_result(ActionResult(self._sanitize_action_parameters(param)))
+        action_result = self.add_action_result(
+            ActionResult(self._sanitize_action_parameters(param))
+        )
 
         if phantom.is_fail(self._create_client(action_result, param)):
             return action_result.get_status()
@@ -474,7 +507,9 @@ class AwsInspectorConnector(BaseConnector):
         assessment_run_arns = param.get("assessment_run_arns")
 
         if param.get("assessment_run_arns"):
-            assessment_run_arns = [assessment_run_arn.strip() for assessment_run_arn in assessment_run_arns.split(",")]
+            assessment_run_arns = [
+                assessment_run_arn.strip() for assessment_run_arn in assessment_run_arns.split(",")
+            ]
             assessment_run_arns = " ".join(assessment_run_arns).split()
 
         severities = param.get("severities")
@@ -504,7 +539,11 @@ class AwsInspectorConnector(BaseConnector):
             return action_result.get_status()
 
         while list_findings:
-            ret_val, res = self._make_boto_call(action_result, "describe_findings", findingArns=list_findings[: min(10, len(list_findings))])
+            ret_val, res = self._make_boto_call(
+                action_result,
+                "describe_findings",
+                findingArns=list_findings[: min(10, len(list_findings))],
+            )
 
             if phantom.is_fail(ret_val):
                 return action_result.get_status()
@@ -541,7 +580,9 @@ class AwsInspectorConnector(BaseConnector):
 
         self.save_progress(f"In action handler for: {self.get_action_identifier()}")
 
-        action_result = self.add_action_result(ActionResult(self._sanitize_action_parameters(param)))
+        action_result = self.add_action_result(
+            ActionResult(self._sanitize_action_parameters(param))
+        )
 
         if phantom.is_fail(self._create_client(action_result, param)):
             return action_result.get_status()
@@ -551,7 +592,9 @@ class AwsInspectorConnector(BaseConnector):
         kwargs = {}
         kwargs["assessmentTargetArn"] = target_arn
 
-        ret_val, response = self._make_boto_call(action_result, "delete_assessment_target", **kwargs)
+        ret_val, response = self._make_boto_call(
+            action_result, "delete_assessment_target", **kwargs
+        )
 
         if phantom.is_fail(ret_val):
             return action_result.get_status()
@@ -596,10 +639,16 @@ class AwsInspectorConnector(BaseConnector):
 
             if next_token:
                 ret_val, response = self._make_boto_call(
-                    action_result, method_name, nextToken=next_token, maxResults=AWSINSPECTOR_MAX_PER_PAGE_LIMIT, **kwargs
+                    action_result,
+                    method_name,
+                    nextToken=next_token,
+                    maxResults=AWSINSPECTOR_MAX_PER_PAGE_LIMIT,
+                    **kwargs,
                 )
             else:
-                ret_val, response = self._make_boto_call(action_result, method_name, maxResults=AWSINSPECTOR_MAX_PER_PAGE_LIMIT, **kwargs)
+                ret_val, response = self._make_boto_call(
+                    action_result, method_name, maxResults=AWSINSPECTOR_MAX_PER_PAGE_LIMIT, **kwargs
+                )
 
             if phantom.is_fail(ret_val):
                 return None
@@ -665,7 +714,9 @@ if __name__ == "__main__":
     argparser.add_argument("input_test_json", help="Input Test JSON file")
     argparser.add_argument("-u", "--username", help="username", required=False)
     argparser.add_argument("-p", "--password", help="password", required=False)
-    argparser.add_argument("-v", "--verify", action="store_true", help="verify", required=False, default=False)
+    argparser.add_argument(
+        "-v", "--verify", action="store_true", help="verify", required=False, default=False
+    )
 
     args = argparser.parse_args()
     session_id = None
@@ -697,7 +748,13 @@ if __name__ == "__main__":
             headers["Referer"] = login_url
 
             print("Logging into Platform to get the session id")
-            r2 = requests.post(login_url, verify=verify, data=data, headers=headers, timeout=AWSINSPECTOR_DEFAULT_TIMEOUT)
+            r2 = requests.post(
+                login_url,
+                verify=verify,
+                data=data,
+                headers=headers,
+                timeout=AWSINSPECTOR_DEFAULT_TIMEOUT,
+            )
             session_id = r2.cookies["sessionid"]
         except Exception as e:
             print(f"Unable to get session id from the platform. Error: {e!s}")
