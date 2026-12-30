@@ -30,7 +30,7 @@ from dateutil.tz import tzlocal
 from phantom.action_result import ActionResult
 from phantom.base_connector import BaseConnector
 
-from awsinspector_consts import *
+import awsinspector_consts as consts
 
 
 class RetVal(tuple):
@@ -73,7 +73,7 @@ class AwsInspectorConnector(BaseConnector):
 
         config = self.get_config()
 
-        self._region = AWSINSPECTOR_REGION_DICT.get(config[AWSINSPECTOR_JSON_REGION])
+        self._region = consts.AWSINSPECTOR_REGION_DICT.get(config[consts.AWSINSPECTOR_JSON_REGION])
 
         self._proxy = {}
         env_vars = config.get("_reserved_environment_variables", {})
@@ -85,7 +85,9 @@ class AwsInspectorConnector(BaseConnector):
         if config.get("use_role"):
             credentials = self._handle_get_ec2_role()
             if not credentials:
-                return self.set_status(phantom.APP_ERROR, AWSINSPECTOR_ROLE_CREDENTIALS_FAILURE_MSG)
+                return self.set_status(
+                    phantom.APP_ERROR, consts.AWSINSPECTOR_ROLE_CREDENTIALS_FAILURE_MSG
+                )
             self._access_key = credentials.access_key
             self._secret_key = credentials.secret_key
             self._session_token = credentials.token
@@ -96,7 +98,7 @@ class AwsInspectorConnector(BaseConnector):
         self._secret_key = config.get("secret_key")
 
         if not (self._access_key and self._secret_key):
-            return self.set_status(phantom.APP_ERROR, AWSINSPECTOR_BAD_ASSET_CONFIG_MSG)
+            return self.set_status(phantom.APP_ERROR, consts.AWSINSPECTOR_BAD_ASSET_CONFIG_MSG)
 
         return phantom.APP_SUCCESS
 
@@ -238,10 +240,10 @@ class AwsInspectorConnector(BaseConnector):
         try:
             limit = int(limit) if limit is not None else None
         except (TypeError, ValueError):
-            return action_result.set_status(phantom.APP_ERROR, AWSINSPECTOR_INVALID_LIMIT)
+            return action_result.set_status(phantom.APP_ERROR, consts.AWSINSPECTOR_INVALID_LIMIT)
 
-        if limit is not None and (limit <= 0 or limit > AWSINSPECTOR_MAX_PAGINATION_ITEMS):
-            return action_result.set_status(phantom.APP_ERROR, AWSINSPECTOR_INVALID_LIMIT)
+        if limit is not None and (limit <= 0 or limit > consts.AWSINSPECTOR_MAX_PAGINATION_ITEMS):
+            return action_result.set_status(phantom.APP_ERROR, consts.AWSINSPECTOR_INVALID_LIMIT)
 
         filter = {}
         if target_name:
@@ -314,10 +316,10 @@ class AwsInspectorConnector(BaseConnector):
         try:
             limit = int(limit) if limit is not None else None
         except (TypeError, ValueError):
-            return action_result.set_status(phantom.APP_ERROR, AWSINSPECTOR_INVALID_LIMIT)
+            return action_result.set_status(phantom.APP_ERROR, consts.AWSINSPECTOR_INVALID_LIMIT)
 
-        if limit is not None and (limit <= 0 or limit > AWSINSPECTOR_MAX_PAGINATION_ITEMS):
-            return action_result.set_status(phantom.APP_ERROR, AWSINSPECTOR_INVALID_LIMIT)
+        if limit is not None and (limit <= 0 or limit > consts.AWSINSPECTOR_MAX_PAGINATION_ITEMS):
+            return action_result.set_status(phantom.APP_ERROR, consts.AWSINSPECTOR_INVALID_LIMIT)
 
         filter = {}
         kwargs = {}
@@ -523,10 +525,10 @@ class AwsInspectorConnector(BaseConnector):
         try:
             limit = int(limit) if limit is not None else None
         except (TypeError, ValueError):
-            return action_result.set_status(phantom.APP_ERROR, AWSINSPECTOR_INVALID_LIMIT)
+            return action_result.set_status(phantom.APP_ERROR, consts.AWSINSPECTOR_INVALID_LIMIT)
 
-        if limit is not None and (limit <= 0 or limit > AWSINSPECTOR_MAX_PAGINATION_ITEMS):
-            return action_result.set_status(phantom.APP_ERROR, AWSINSPECTOR_INVALID_LIMIT)
+        if limit is not None and (limit <= 0 or limit > consts.AWSINSPECTOR_MAX_PAGINATION_ITEMS):
+            return action_result.set_status(phantom.APP_ERROR, consts.AWSINSPECTOR_INVALID_LIMIT)
 
         kwargs = {}
         if param.get("assessment_run_arns"):
@@ -633,8 +635,10 @@ class AwsInspectorConnector(BaseConnector):
 
         while True:
             page_count += 1
-            if page_count > AWSINSPECTOR_MAX_PAGINATION_PAGES:
-                action_result.set_status(phantom.APP_ERROR, AWSINSPECTOR_PAGINATION_LIMIT_EXCEEDED)
+            if page_count > consts.AWSINSPECTOR_MAX_PAGINATION_PAGES:
+                action_result.set_status(
+                    phantom.APP_ERROR, consts.AWSINSPECTOR_PAGINATION_LIMIT_EXCEEDED
+                )
                 return None
 
             if next_token:
@@ -642,12 +646,15 @@ class AwsInspectorConnector(BaseConnector):
                     action_result,
                     method_name,
                     nextToken=next_token,
-                    maxResults=AWSINSPECTOR_MAX_PER_PAGE_LIMIT,
+                    maxResults=consts.AWSINSPECTOR_MAX_PER_PAGE_LIMIT,
                     **kwargs,
                 )
             else:
                 ret_val, response = self._make_boto_call(
-                    action_result, method_name, maxResults=AWSINSPECTOR_MAX_PER_PAGE_LIMIT, **kwargs
+                    action_result,
+                    method_name,
+                    maxResults=consts.AWSINSPECTOR_MAX_PER_PAGE_LIMIT,
+                    **kwargs,
                 )
 
             if phantom.is_fail(ret_val):
@@ -663,12 +670,16 @@ class AwsInspectorConnector(BaseConnector):
             if not next_token:
                 break
 
-            if len(list_items) >= AWSINSPECTOR_MAX_PAGINATION_ITEMS:
-                action_result.set_status(phantom.APP_ERROR, AWSINSPECTOR_PAGINATION_LIMIT_EXCEEDED)
+            if len(list_items) >= consts.AWSINSPECTOR_MAX_PAGINATION_ITEMS:
+                action_result.set_status(
+                    phantom.APP_ERROR, consts.AWSINSPECTOR_PAGINATION_LIMIT_EXCEEDED
+                )
                 return None
 
             if next_token in seen_tokens:
-                action_result.set_status(phantom.APP_ERROR, AWSINSPECTOR_PAGINATION_TOKEN_REPEATED)
+                action_result.set_status(
+                    phantom.APP_ERROR, consts.AWSINSPECTOR_PAGINATION_TOKEN_REPEATED
+                )
                 return None
             seen_tokens.add(next_token)
 
@@ -735,7 +746,9 @@ if __name__ == "__main__":
         login_url = BaseConnector._get_phantom_base_url() + "login"
         try:
             print("Accessing the Login page")
-            response = requests.get(login_url, verify=verify, timeout=AWSINSPECTOR_DEFAULT_TIMEOUT)
+            response = requests.get(
+                login_url, verify=verify, timeout=consts.AWSINSPECTOR_DEFAULT_TIMEOUT
+            )
             csrftoken = response.cookies["csrftoken"]
 
             data = dict()
@@ -753,7 +766,7 @@ if __name__ == "__main__":
                 verify=verify,
                 data=data,
                 headers=headers,
-                timeout=AWSINSPECTOR_DEFAULT_TIMEOUT,
+                timeout=consts.AWSINSPECTOR_DEFAULT_TIMEOUT,
             )
             session_id = r2.cookies["sessionid"]
         except Exception as e:
