@@ -402,7 +402,7 @@ class AwsInspectorConnector(BaseConnector):
 
         try:
             del response["ResponseMetadata"]
-        except:
+        except BaseException:
             pass
 
         action_result.add_data(response)
@@ -477,7 +477,7 @@ class AwsInspectorConnector(BaseConnector):
 
         try:
             del res["ResponseMetadata"]
-        except:
+        except BaseException:
             pass
 
         action_result.add_data(assessment_run)
@@ -603,7 +603,7 @@ class AwsInspectorConnector(BaseConnector):
 
         try:
             del response["ResponseMetadata"]
-        except:
+        except BaseException:
             pass
 
         action_result.add_data(response)
