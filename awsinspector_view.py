@@ -1,4 +1,4 @@
-# File: awsinspector_view.py
+# This source file is awsinspector_view.py.
 #
 # Copyright (c) 2019-2026 Splunk Inc.
 #

@@ -1,4 +1,4 @@
-# File: awsinspector_connector.py
+# This source file is awsinspector_connector.py.
 #
 # Copyright (c) 2019-2026 Splunk Inc.
 #
